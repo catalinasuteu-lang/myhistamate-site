@@ -37,12 +37,10 @@
       box-shadow: 0 10px 40px rgba(26,46,59,0.06);
     }
     .logo { width: 92px; height: 92px; margin: 0 auto 22px; }
-    .check {
+    .check, .warn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(26,140,138,0.12);
-      color: #14706E;
       font-weight: 700;
       font-size: 13px;
       letter-spacing: 0.4px;
@@ -50,6 +48,8 @@
       border-radius: 999px;
       margin-bottom: 18px;
     }
+    .check { background: rgba(26,140,138,0.12); color: #14706E; }
+    .warn { background: rgba(232,96,60,0.12); color: #B8452A; }
     h1 {
       font-family: 'Newsreader', Georgia, serif;
       font-weight: 500;
@@ -58,7 +58,6 @@
       margin-bottom: 12px;
     }
     p { font-size: 15px; line-height: 1.6; color: var(--body); margin-bottom: 10px; }
-    .ro { font-size: 13.5px; color: #8A949B; margin-top: 4px; }
     .btn {
       display: inline-block;
       background: var(--coral);
@@ -72,6 +71,24 @@
       box-shadow: 0 8px 20px rgba(232,96,60,0.35);
     }
     .hint { font-size: 12.5px; color: #8A949B; margin-top: 18px; }
+    form { margin-top: 18px; text-align: left; }
+    label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    input[type=email] {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      padding: 13px 14px;
+      border: 1px solid #D9CFC1;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--navy);
+    }
+    button.btn { border: 0; cursor: pointer; width: 100%; margin-top: 14px; font-family: inherit; }
+    button.btn[disabled] { opacity: .6; cursor: default; }
+    .msg { font-size: 14px; margin-top: 14px; text-align: center; }
+    .msg.ok { color: #14706E; }
+    .msg.err { color: #B8452A; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -82,18 +99,103 @@
       <line x1="20" y1="52" x2="80" y2="52" stroke="#1A2E3B" stroke-width="4.5" />
     </svg>
 
-    <div class="check">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14706E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6" /></svg>
-      EMAIL CONFIRMED
+    <!-- Starea normală: linkul a mers. Rămâne și varianta fără JavaScript. -->
+    <div id="ok">
+      <div class="check">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#14706E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6" /></svg>
+        <span data-ro="EMAIL CONFIRMAT" data-en="EMAIL CONFIRMED">EMAIL CONFIRMED</span>
+      </div>
+      <h1 data-ro="Gata, poți intra" data-en="You're all set">You're all set</h1>
+      <p data-ro="Emailul tău a fost confirmat. Acum poți deschide aplicația MyHistamate și te poți autentifica." data-en="Your email has been confirmed. You can now open the MyHistamate app and sign in.">Your email has been confirmed. You can now open the MyHistamate app and sign in.</p>
+      <a class="btn" href="myhistamate://" data-ro="Deschide aplicația" data-en="Open the app">Open the app</a>
+      <p class="hint" data-ro="Dacă butonul nu funcționează, deschide direct aplicația MyHistamate pe telefon și intră în cont." data-en="If the button doesn't work, just open the MyHistamate app on your phone and log in.">If the button doesn't work, just open the MyHistamate app on your phone and log in.</p>
     </div>
 
-    <h1>You're all set</h1>
-    <p>Your email has been confirmed. You can now open the MyHistamate app and sign in.</p>
-    <p class="ro">Emailul a fost confirmat. Deschide aplicația MyHistamate și intră în cont.</p>
-
-    <a class="btn" href="myhistamate://">Open the app</a>
-
-    <p class="hint">If the button doesn't work, just open the MyHistamate app on your phone and log in.</p>
+    <!-- Linkul a expirat sau a fost înlocuit. Până pe 27 nov 2026 pagina spunea și aici
+         „Email confirmat", iar omul rămânea blocat la „cont neconfirmat" în aplicație. -->
+    <div id="expired" hidden>
+      <div class="warn"><span data-ro="LINKUL NU MAI E VALABIL" data-en="THIS LINK HAS EXPIRED">THIS LINK HAS EXPIRED</span></div>
+      <h1 data-ro="Îți trimitem un link nou" data-en="Let's send you a new link">Let's send you a new link</h1>
+      <p data-ro="Emailul nu a fost confirmat încă, pentru că linkul a expirat sau a fost înlocuit de unul mai nou. Scrie mai jos adresa cu care ți-ai făcut contul și îți trimitem imediat un link nou." data-en="Your email isn't confirmed yet, because this link has expired or was replaced by a newer one. Enter the address you signed up with below and we'll send you a fresh link right away.">Your email isn't confirmed yet, because this link has expired or was replaced by a newer one. Enter the address you signed up with below and we'll send you a fresh link right away.</p>
+      <form id="resend" novalidate>
+        <label for="email" data-ro="Adresa de email" data-en="Email address">Email address</label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" required />
+        <button class="btn" type="submit" id="send" data-ro="Trimite-mi un link nou" data-en="Send me a new link">Send me a new link</button>
+        <p class="msg" id="msg" role="status" hidden></p>
+      </form>
+      <p class="hint" data-ro="Deschide cel mai nou email primit, cât mai curând. Dacă nu-l găsești, uită-te și în Spam sau Promoții. Poți cere un link nou și din aplicație, cu butonul „Retrimite emailul” de la autentificare." data-en="Open the newest email you received, as soon as you can. If you can't find it, check Spam or Promotions too. You can also ask for a new link in the app, with the “Resend email” button on the sign-in screen.">Open the newest email you received, as soon as you can. If you can't find it, check Spam or Promotions too. You can also ask for a new link in the app, with the “Resend email” button on the sign-in screen.</p>
+    </div>
   </div>
+
+  <script>
+  (function () {
+    var SUPABASE_URL = 'https://vooltkswkdxsmbbzgmzd.supabase.co';
+    var KEY = 'sb_publishable_fcbWYOFEC1tuKsPjHC_IgA_1ze6o4Cv';
+    var REDIRECT = 'https://myhistamate.com/cont-confirmat';
+
+    // Supabase trimite mereu pe .com, deci limba se ia din telefon, nu din domeniu.
+    var lang = /^ro\b/i.test(navigator.language || '') ? 'ro' : 'en';
+    document.documentElement.lang = lang;
+    var nodes = document.querySelectorAll('[data-ro]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = nodes[i].getAttribute('data-' + lang);
+
+    var T = {
+      ro: {
+        okTitle: 'Email confirmat · MyHistamate',
+        title: 'Linkul a expirat · MyHistamate',
+        bad: 'Te rugăm să scrii o adresă de email validă.',
+        ok: 'Ți-am trimis un link nou. Verifică inboxul în câteva minute, și folderul Spam dacă nu apare.',
+        wait: 'Ai cerut un link acum câteva secunde. Te rugăm să aștepți un minut și să încerci din nou.',
+        fail: 'Nu am reușit să trimitem emailul. Te rugăm să încerci din nou peste câteva minute sau să ne scrii la hello@myhistamate.com.'
+      },
+      en: {
+        okTitle: 'Email confirmed · MyHistamate',
+        title: 'Link expired · MyHistamate',
+        bad: 'Please enter a valid email address.',
+        ok: "We've sent you a new link. Check your inbox in a few minutes, and your Spam folder if it doesn't show up.",
+        wait: 'You asked for a link a few seconds ago. Please wait a minute and try again.',
+        fail: "We couldn't send the email. Please try again in a few minutes, or write to us at hello@myhistamate.com."
+      }
+    }[lang];
+
+    // Eroarea vine în fragment (#error=access_denied&error_code=otp_expired) sau în query.
+    var raw = (location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, '');
+    var params = new URLSearchParams(raw);
+    if (!params.get('error') && !params.get('error_code')) {
+      document.title = T.okTitle;
+      return;
+    }
+
+    document.title = T.title;
+    document.getElementById('ok').hidden = true;
+    document.getElementById('expired').hidden = false;
+    history.replaceState(null, '', location.pathname);
+
+    var form = document.getElementById('resend');
+    var input = document.getElementById('email');
+    var btn = document.getElementById('send');
+    var msg = document.getElementById('msg');
+    function say(kind, text) { msg.hidden = false; msg.className = 'msg ' + kind; msg.textContent = text; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('err', T.bad); input.focus(); return; }
+      btn.disabled = true;
+      fetch(SUPABASE_URL + '/auth/v1/resend?redirect_to=' + encodeURIComponent(REDIRECT), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
+        body: JSON.stringify({ type: 'signup', email: email })
+      }).then(function (r) {
+        if (r.ok) { say('ok', T.ok); return; }
+        say('err', r.status === 429 ? T.wait : T.fail);
+        btn.disabled = false;
+      }).catch(function () {
+        say('err', T.fail);
+        btn.disabled = false;
+      });
+    });
+  })();
+  </script>
 </body>
 </html>
